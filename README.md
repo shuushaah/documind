@@ -49,6 +49,8 @@ EMBEDDING_MODEL=your_embedding_model
 
 ## Usage
 ```bash
-python ingest.py     # build the vector database from data/
+python ingest.py                  # build the vector database from data/
+uvicorn main:app --reload         # start FastAPI server (docs at /docs)
+pytest                            # run unit tests
+python eval.py                    # run retrieval & answer accuracy evaluation
 ```
-
