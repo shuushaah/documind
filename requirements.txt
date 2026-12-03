@@ -1,0 +1,14 @@
+langchain
+langchain-community
+langchain-openai
+langchain-chroma
+langchain-text-splitters
+langgraph
+pypdf
+python-dotenv
+fastapi
+uvicorn
+requests
+httpx
+pytest
+langchain-google-genai
