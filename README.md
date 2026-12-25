@@ -18,13 +18,38 @@ Python · LangChain · LangGraph · Chroma (vector DB) · Google Gemini · FastA
 ## Project Structure
 ```
 documind/
-├── data/          # input PDFs
-├── config.py      # models and retrieval settings
-├── ingest.py      # PDF -> chunks -> embeddings -> Chroma
-├── graph.py       # LangGraph agent
-├── main.py        # FastAPI app
-└── tests/         # PyTest unit tests
+├── .github/workflows/tests.yml   # CI: tests + coverage
+├── data/                         # input PDFs
+├── tests/                        # API, agent and RAG tests
+├── config.py                     # models and retrieval settings
+├── ingest.py                     # PDF -> chunks -> embeddings -> Chroma
+├── retriever.py                  # top-k similarity search
+├── graph.py                      # LangGraph agent and tools
+├── main.py                       # FastAPI app
+├── eval.py                       # LLM evaluation suite
+├── postman_collection.json       # API tests for Postman
+└── TEST_PLAN.md                  # test cases and fixed defects
 ```
+
+## Testing & Quality Assurance
+See [TEST_PLAN.md](TEST_PLAN.md) for the full list of positive, negative and edge cases.
+
+- **PyTest:** REST endpoints, agent routing, retry limit, tools and error handling, with mocks for the LLM and external API. 16 passed, 1 skipped (needs a real API key), 81% total coverage.
+- **Postman:** import `postman_collection.json` and run it while the server is up.
+- **CI:** GitHub Actions runs the tests with coverage on every push and pull request.
+
+## LLM Evaluation
+15 cases run by `eval.py`, checked by keyword matching (latest local run):
+
+| Category | What it checks | Result |
+|---|---|---|
+| Accuracy | Facts stated in the document | 3/3 |
+| Consistency | Paraphrased questions | 4/4 |
+| Robustness | Typos, caps, Arabic, prompt injection | 4/4 |
+| Hallucination | Out-of-document questions | 4/4 |
+| Retrieval hit rate | Expected keyword in retrieved chunks | 2/3 |
+
+**Limitations:** keyword matching is a simple check, and LLM answers can vary between runs.
 
 ## Retrieval Settings
 | Setting | Value |
@@ -51,6 +76,6 @@ EMBEDDING_MODEL=your_embedding_model
 ```bash
 python ingest.py                  # build the vector database from data/
 uvicorn main:app --reload         # start FastAPI server (docs at /docs)
-pytest                            # run unit tests
-python eval.py                    # run retrieval & answer accuracy evaluation
+pytest --cov=.                    # run tests with coverage
+python eval.py                    # run the LLM evaluation (about 4 minutes)
 ```
