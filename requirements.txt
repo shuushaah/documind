@@ -11,3 +11,4 @@ requests
 httpx
 pytest
 langchain-google-genai
+pytest-cov

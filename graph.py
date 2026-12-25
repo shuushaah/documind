@@ -30,7 +30,7 @@ def search_company_docs(query: str) -> str:
 @tool
 def get_public_holidays(country_code: str, year: int = 2026) -> str:
     """Fetch public holidays from an external API (e.g., country_code='EG' or 'US')."""
-    url = f"https://nager.at{year}/{country_code.upper()}"
+    url = f"https://date.nager.at/api/v3/PublicHolidays/{year}/{country_code.upper()}"
     try:
         resp = requests.get(url, timeout=10)
         if resp.status_code != 200:

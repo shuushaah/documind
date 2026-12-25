@@ -1,9 +1,13 @@
+import logging
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from graph import ask_documind
 from ingest import load_pdfs, split_docs, build_vector_db
 from config import DATA_DIR
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="DocuMind API",
@@ -33,8 +37,9 @@ def ask_question(payload: QuestionRequest):
     try:
         answer = ask_documind(payload.question)
         return AnswerResponse(question=payload.question, answer=answer)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Failed to answer question")
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
 
 @app.post("/ingest")

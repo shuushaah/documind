@@ -1,8 +1,6 @@
-import sys
-from pathlib import Path
+import os
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
+import pytest
 from langchain_core.documents import Document
 from ingest import split_docs
 from retriever import retrieve
@@ -19,6 +17,7 @@ def test_chunking_respects_size_and_metadata():
     assert all(c.metadata["source"] == "policy.pdf" for c in chunks)
 
 
+@pytest.mark.skipif(os.getenv("GOOGLE_API_KEY") == "test-key", reason="needs a real API key")
 def test_retrieval_returns_relevant_chunks():
     results = retrieve("Who approves remote work requests?")
     assert 0 < len(results) <= TOP_K
